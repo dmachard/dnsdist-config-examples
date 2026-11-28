@@ -2,7 +2,8 @@
 -- dnsdist edge
 
 -- enable proxy protocol
-newServer({ 
+newServer({
+	address = "1.1.1.1:53",
 	useProxyProtocol=true,
 })
 
