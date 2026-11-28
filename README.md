@@ -1,5 +1,9 @@
 # Configurations for DNSdist
 
+> [!TIP]
+> Need to migrate your own Lua configuration to YAML 2.x? Try **[dnsdist-yamlify](https://github.com/dmachard/dnsdist-yamlify)** — CLI and [online converter](https://dmachard.github.io/dnsdist-yamlify/) (100% client-side WebAssembly).
+>
+
 Configuration examples for DNSdist PowerDNS
 
 **Default configuration provided**:
