@@ -53,6 +53,7 @@ Configuration examples for DNSdist PowerDNS
 | Blacklist IP during XX seconds, managed with DNS notify and TTL for duration | [LUA](./lua/security_blacklist_ip_notify.lua) | [YAML](./yaml/security_blacklist_ip_notify.yml) |
 | List of temporarily blocked domains, managed with DNS notify | [LUA](./lua/security_blocklist_domains.lua) | [YAML](./yaml/security_blocklist_domains.yml) |
 | Spoofing DNS responses like TXT, A, AAAA, MX and more... | [LUA](./lua/security_spoofing_qtype.lua) | [YAML](./yaml/security_spoofing_qtype.yml) |
+| Spoofing TXT records dynamically per domain with `LuaAction` and `DNSAction.SpoofRaw` | [LUA](./lua/security_spoofing_txt_lua.lua) | [YAML](./yaml/security_spoofing_txt_lua.yml) |
 
 **Logging DNS traffic with [DNS-collector](https://github.com/dmachard/DNS-collector)**:
 
