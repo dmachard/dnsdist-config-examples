@@ -1,0 +1,184 @@
+# backend dns
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# Rate exceeded detection with automatic ip blacklisting during 60s
+# * max bw to 1000bytes/s during 5s
+dynamic_rules:
+  - name: dbr
+    rules:
+      - action_duration: 60
+        comment: Exceeded resp BW rate
+        rate: 1000
+        seconds: 5
+        type: response-byte-rate
+
+# Update the dynamic blocks with refused reply by default
+dynamic_rules_settings:
+  default_action: Refused
+
+query_rules:
+  - action:
+      rcode: REFUSED
+      type: RCode
+    selector:
+      set_name: blacklistedIPs
+      type: TimedIPSet
+  # match uncommon qtype like NULL (10), PRIVATE (65399) - works fine to block iodine
+  - action:
+      tag: malicious_qtypes
+      type: SetTag
+      value: matched
+    selector:
+      selectors:
+        - selectors:
+            - qtype: "10"
+              type: QType
+            - qtype: "65399"
+              type: QType
+          type: Or
+        - selector:
+            quiet: true
+            suffixes:
+              - google.fr.
+            type: QNameSuffix
+          type: Not
+      type: And
+  # match long qname - 2 labels with a minimum of 50 bytes each - works fine to block tools like iodine, dnscat2, dns2tcp...
+  # to avoid false-positive. The regex has been tested on the top 1 million list exposed by Cisco Umbrella http://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip
+  - action:
+      tag: malicious_longqnames
+      type: SetTag
+      value: matched
+    selector:
+      selectors:
+        - expression: ([^.]{50,}\.){2,}
+          type: Regex
+        - selector:
+            quiet: true
+            suffixes:
+              - google.fr.
+            type: QNameSuffix
+          type: Not
+      type: And
+  # rate limiting on TXT, CNAME and MX
+  - action:
+      tag: malicious_ratelimiting
+      type: SetTag
+      value: matched
+    selector:
+      selectors:
+        - burst: 5
+          ipv4_mask: 32
+          ipv6_mask: 64
+          qps: 5
+          type: MaxQPSIP
+        - selectors:
+            - qtype: TXT
+              type: QType
+            - qtype: CNAME
+              type: QType
+            - qtype: MX
+              type: QType
+          type: Or
+        - selector:
+            quiet: true
+            suffixes:
+              - google.fr.
+            type: QNameSuffix
+          type: Not
+      type: And
+  # logging malicious queries on remote dnstap logger
+  - action:
+      identity: event_deniedqtypes_detected
+      logger_name: security_dnstap_logger
+      type: DnstapLog
+    selector:
+      tag: malicious_qtypes
+      type: Tag
+  - action:
+      identity: event_longqnames_detected
+      logger_name: security_dnstap_logger
+      type: DnstapLog
+    selector:
+      tag: malicious_longqnames
+      type: Tag
+  - action:
+      identity: event_ratelimiting_detected
+      logger_name: security_dnstap_logger
+      type: DnstapLog
+    selector:
+      tag: malicious_ratelimiting
+      type: Tag
+  # finally refuses and blacklist client ip during limited time
+  - action:
+      function_code: |
+        -- blacklist ip during 60s
+        blacklistedIPs=TimedIPSetRule()
+        local blocking_duration = 60 -- in seconds
+        function blacklistIP(dq)
+           blacklistedIPs:add(dq.remoteaddr, blocking_duration)
+           return DNSAction.Refused
+        end
+        return blacklistIP
+      type: Lua
+    selector:
+      tag: malicious_qtypes
+      type: Tag
+  - action:
+      function_code: |
+        -- blacklist ip during 60s
+        blacklistedIPs=TimedIPSetRule()
+        local blocking_duration = 60 -- in seconds
+        function blacklistIP(dq)
+           blacklistedIPs:add(dq.remoteaddr, blocking_duration)
+           return DNSAction.Refused
+        end
+        return blacklistIP
+      type: Lua
+    selector:
+      tag: malicious_longqnames
+      type: Tag
+  - action:
+      function_code: |
+        local ratelimited_ips = {}
+        function countRateLimit(dq)
+           local client_ip = dq.remoteaddr:toString()
+           local now = os.time()
+           if ratelimited_ips[client_ip] ~= nil then
+              ratelimited_ips[client_ip].queries = ratelimited_ips[client_ip].queries + 1
+           else
+              ratelimited_ips[client_ip] = { queries = 1, timestamp = now, count = 0 }
+           end
+           return DNSAction.Drop
+        end
+        return countRateLimit
+      type: Lua
+    selector:
+      tag: malicious_ratelimiting
+      type: Tag
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+# remote security events logger based on dnstap
+remote_logging:
+  dnstap_loggers:
+    - address: 10.0.0.100:6000
+      name: security_dnstap_logger
+      transport: tcp
+
+# blacklist ip during 60s
+timed_ip_sets:
+  - name: blacklistedIPs

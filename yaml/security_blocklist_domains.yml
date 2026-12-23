@@ -1,0 +1,62 @@
+# backend dns
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# register domain to blacklist from the DNS notify
+# dig @127.0.0.1 -p 5553 +opcode=notify +tcp google.com
+query_rules:
+  - action:
+      function_code: |
+        function onRegisterDomain(dq)
+            if blackholeDomains:check(dq.qname) then
+                infolog("removing domain: " ..  dq.qname:toString() .. " from blacklist")
+                blackholeDomains:remove(dq.qname)
+            else
+                infolog("blacklisting domain: " ..  dq.qname:toString())
+                blackholeDomains:add(dq.qname)
+            end
+            return DNSAction.Spoof, "success"
+        end
+        return onRegisterDomain
+      type: Lua
+    selector:
+      code: Notify
+      type: Opcode
+  # Refused all domains blacklisted
+  - action:
+      function_code: |
+        function onBlacklistDomain(dq)
+            if blackholeDomains:check(dq.qname) then
+                return DNSAction.Refused
+            else
+                return DNSAction.None, ""      -- no action
+            end
+        end
+        return onBlacklistDomain
+      type: Lua
+    selector:
+      type: All
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+webserver:
+  acl:
+    - 0.0.0.0/0
+  api_key: open
+  api_requires_authentication: false
+  hash_plaintext_credentials: true
+  listen_addresses:
+    - 0.0.0.0:8080
+  password: open

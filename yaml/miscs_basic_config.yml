@@ -1,0 +1,36 @@
+# members definition
+backends:
+  - address: 8.8.8.8:53
+    name: google
+    pools:
+      - resolvers
+    protocol: Do53
+  - address: 9.9.9.9:53
+    name: quad9
+    pools:
+      - resolvers
+    protocol: Do53
+
+# udp/tcp dns listening
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# dns caching
+packet_caches:
+  - name: pc
+    size: 10000
+
+# set the load balacing policy to use
+pools:
+  - name: resolvers
+    packet_cache: pc
+    policy: roundrobin
+
+# matches all incoming traffic and send-it to the pool of resolvers
+query_rules:
+  - action:
+      pool_name: resolvers
+      type: Pool
+    selector:
+      type: All

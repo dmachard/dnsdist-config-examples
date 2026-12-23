@@ -1,0 +1,50 @@
+query_rules:
+  - action:
+      ips:
+        - 192.0.2.2
+        - 2001:db8::3:1
+      type: Spoof
+    selector:
+      selectors:
+        - qtype: A
+          type: QType
+        - qtype: AAAA
+          type: QType
+      type: Or
+  - action:
+      cname: aaa.com
+      type: SpoofCNAME
+      vars: {}
+    selector:
+      qtype: CNAME
+      type: QType
+  - action:
+      answers:
+        - "\x05hello"
+      type: SpoofRaw
+    selector:
+      qtype: TXT
+      type: QType
+  - action:
+      answers:
+        - "\0\n\x04smtp\x06google\x03com\0"
+      type: SpoofRaw
+    selector:
+      qtype: MX
+      type: QType
+  - action:
+      answers:
+        - "\x03ns1\x06google\x03com\0"
+      type: SpoofRaw
+    selector:
+      qtype: NS
+      type: QType
+  - action:
+      answers:
+        - !!binary |
+          A25zMQZnb29nbGUDY29tAAlkbnMtYWRtaW4GZ29vZ2xlA2NvbQAfRWIUAAADhAAAA4QAAA
+          cIAAAAPA==
+      type: SpoofRaw
+    selector:
+      qtype: SOA
+      type: QType

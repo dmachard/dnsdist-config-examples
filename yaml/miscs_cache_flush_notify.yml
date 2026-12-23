@@ -1,0 +1,32 @@
+# backend dns
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# flush domain entry on incoming notify
+# dig @127.0.0.1 google.fr +opcode=notify
+query_rules:
+  - action:
+      function_code: |
+        function onNotifyFlush(dq)
+                getPool("default"):getCache():expungeByName(dq.qname, DNSQType.ANY, true)
+                return DNSAction.Spoof, "flushed"
+        end
+        return onNotifyFlush
+      type: Lua
+    selector:
+      code: Notify
+      type: Opcode
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All

@@ -1,0 +1,61 @@
+# init backend
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+cache_hit_response_rules:
+  - action:
+      include_cname: true
+      logger_name: pl
+      server_id: dnsdist
+      type: RemoteLog
+    selector:
+      type: All
+
+# rules for queries
+query_rules:
+  - action:
+      function_code: |
+        function luaffiactionsetrequestorid(dq)
+           local currentRequestor= "forbar"
+           ffi.C.dnsdist_ffi_dnsquestion_set_requestor_id(dq, currentRequestor, #currentRequestor)
+           return DNSAction.None
+        end
+        return luaffiactionsetrequestorid
+      type: LuaFFI
+    selector:
+      type: All
+  - action:
+      logger_name: pl
+      server_id: dnsdist
+      type: RemoteLog
+    selector:
+      type: All
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+# init remote logger
+remote_logging:
+  protobuf_loggers:
+    - address: 192.168.1.6:6000
+      name: pl
+
+# rules for replies
+response_rules:
+  - action:
+      include_cname: true
+      logger_name: pl
+      server_id: dnsdist
+      type: RemoteLog
+    selector:
+      type: All

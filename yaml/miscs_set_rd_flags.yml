@@ -1,0 +1,24 @@
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+query_rules:
+  - action:
+      function_code: |
+        function setRecursiveDesired(dq)
+            if not dq.dh:getRD() then
+                dq.dh:setRD(true)
+                incMetric("cust-qflag-rd0", 1)
+            end
+            return DNSAction.None, ""
+        end
+        return setRecursiveDesired
+      type: Lua
+    selector:
+      type: All

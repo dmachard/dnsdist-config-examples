@@ -1,0 +1,19 @@
+# backend dns
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# default rule
+query_rules:
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All

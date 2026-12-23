@@ -1,0 +1,29 @@
+acl:
+  - 0.0.0.0/0
+  - ::/0
+
+# Downstream resolver
+backends:
+  - address: 8.8.8.8
+    name: upstream
+    protocol: Do53
+
+binds:
+  - dnscrypt:
+      certificates:
+        - certificate: /var/lib/dnsdist/resolver.cert
+          key: /var/lib/dnsdist/resolver.key
+      provider_name: 2.dnscrypt-cert.example.com
+    listen_address: 0.0.0.0:8443
+    protocol: DNSCrypt
+    tcp:
+      max_concurrent_connections: 250
+  - dnscrypt:
+      certificates:
+        - certificate: /var/lib/dnsdist/resolver.cert
+          key: /var/lib/dnsdist/resolver.key
+      provider_name: 2.dnscrypt-cert.example.com
+    listen_address: '[::]:8443'
+    protocol: DNSCrypt
+    tcp:
+      max_concurrent_connections: 250

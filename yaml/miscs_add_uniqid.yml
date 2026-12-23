@@ -1,0 +1,83 @@
+# init backend
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# rules for replies
+cache_hit_response_rules:
+  - action:
+      alter_function_code: |
+        local uniqID = nil
+        function alterDnstapCachedResponse(dr, tap)
+          tap:setExtra(uniqID)
+        end
+        return alterDnstapCachedResponse
+      identity: dnsdist
+      logger_name: rl
+      type: DnstapLog
+    selector:
+      type: All
+
+# rules for queries
+query_rules:
+  - action:
+      function_code: |
+        local uniqID = nil
+        function generateID()
+          return string.format("%08x%08x", math.random(0, 2^32 - 1), math.random(0, 2^32 - 1))
+        end
+        function addUniqID(dq)
+          uniqID = generateID()
+          dq:setEDNSOption(65001, uniqID)
+          infolog("Generated and uniqID: " .. uniqID)
+          return DNSAction.None
+        end
+        return addUniqID
+      type: Lua
+    selector:
+      type: All
+  - action:
+      alter_function_code: |
+        local uniqID = nil
+        function alterDnstapQuery(dq, tap)
+          tap:setExtra(uniqID)
+        end
+        return alterDnstapQuery
+      identity: dnsdist
+      logger_name: rl
+      type: DnstapLog
+    selector:
+      type: All
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+# init dnstap remote collector
+remote_logging:
+  dnstap_loggers:
+    - address: 192.168.1.16:6000
+      name: rl
+      transport: tcp
+
+response_rules:
+  - action:
+      alter_function_code: |
+        local uniqID = nil
+        function alterDnstapResponse(dr, tap)
+          tap:setExtra(uniqID)
+        end
+        return alterDnstapResponse
+      identity: dnsdist
+      logger_name: rl
+      type: DnstapLog
+    selector:
+      type: All

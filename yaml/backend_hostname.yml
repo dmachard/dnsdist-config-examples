@@ -1,0 +1,20 @@
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+query_rules:
+  - action:
+      pool_name: resolvers
+      type: Pool
+    selector:
+      type: All
+
+webserver:
+  acl:
+    - 0.0.0.0/0
+  api_key: changeme
+  api_requires_authentication: false
+  hash_plaintext_credentials: true
+  listen_addresses:
+    - 0.0.0.0:8080
+  password: changeme

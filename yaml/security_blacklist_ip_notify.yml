@@ -1,0 +1,42 @@
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# register the IP address to blacklist from the Notify
+# dig @127.0.0.1 -p 5553 +opcode=notify +tcp 172.17.0.1
+query_rules:
+  - action:
+      function_code: |
+        function onRegisterIP(dq)
+            infolog("blacklisting IP: " .. dq.qname:toStringNoDot() .. " during " .. blocking_duration .. " seconds")
+            blacklistedIPs:add(newCA(dq.qname:toStringNoDot()), blocking_duration)
+            return DNSAction.Spoof, "success"
+        end
+        return onRegisterIP
+      type: Lua
+    selector:
+      code: Notify
+      type: Opcode
+  # Refused all IP addresses blacklisted
+  - action:
+      rcode: REFUSED
+      type: RCode
+    selector:
+      set_name: blacklistedIPs
+      type: TimedIPSet
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+timed_ip_sets:
+  - name: blacklistedIPs
