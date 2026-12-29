@@ -28,7 +28,6 @@ query_rules:
       type: DnstapLog
       identity: dnsdist_v2
       logger_name: remote_logging
-      alter_function_name: alterDnstapQuery
       alter_function_code: |
         function alterDnstapQuery(dq, tap)
           local ua = ""
@@ -40,6 +39,7 @@ query_rules:
           end
           tap:setExtra(ua)
         end
+        return alterDnstapQuery
 
   - name: "default rule"
     selector:
@@ -56,11 +56,11 @@ response_rules:
       type: DnstapLog
       identity: dnsdist_v2
       logger_name: remote_logging
-      alter_function_name: alterDnstapResponse
       alter_function_code: |
         function alterDnstapResponse(dr, tap)
           tap:setExtra(dr.pool)
         end
+        return alterDnstapResponse
 
 cache_hit_response_rules:
   - name: log all responses from cache
@@ -70,8 +70,8 @@ cache_hit_response_rules:
       type: DnstapLog
       identity: dnsdist_v2_cache
       logger_name: remote_logging
-      alter_function_name: alterDnstapCachedResponse
       alter_function_code: |
         function alterDnstapCachedResponse(dr, tap)
           tap:setExtra("cached")
         end
+        return alterDnstapCachedResponse

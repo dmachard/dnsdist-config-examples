@@ -15,8 +15,6 @@ binds:
 query_rules:
   - action:
       function_code: |
-        -- blacklist IP code part begin, this code requires dnsdist 1.8 minimum
-        blacklistedIPs=TimedIPSetRule()
         function convertToIPv4(ip_bytes)
             local ipv4_string = ""
             for i = 1, #ip_bytes do

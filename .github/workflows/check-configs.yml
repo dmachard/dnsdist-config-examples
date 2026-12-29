@@ -15,7 +15,8 @@ jobs:
 
       - name: Prepare test assets
         run: |
-          mkdir -p /tmp/dnsdist-assets
+          mkdir -p /tmp/dnsdist-assets /tmp/dnsdist-state
+          chmod 777 /tmp/dnsdist-state
           openssl req -x509 -newkey rsa:2048 -nodes \
             -keyout /tmp/dnsdist-assets/key.pem \
             -out /tmp/dnsdist-assets/cert.pem \
@@ -44,6 +45,7 @@ jobs:
               -v "${PWD}/blocklist.txt":/etc/dnsdist/blocklist.txt:ro \
               -v /tmp/dnsdist-assets/cert.pem:/etc/dnsdist/cert.pem:ro \
               -v /tmp/dnsdist-assets/key.pem:/etc/dnsdist/key.pem:ro \
+              -v /tmp/dnsdist-state:/var/lib/dnsdist \
               powerdns/dnsdist-21:2.1.0 \
               --check-config -C /etc/dnsdist/dnsdist.yml; then
               echo "::error file=$f::dnsdist --check-config failed"
