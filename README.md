@@ -9,26 +9,27 @@ Configuration examples for DNSdist PowerDNS
 <table>
   <thead>
     <tr>
+      <th align="left">Category</th>
       <th align="left">Example</th>
       <th align="center">LUA</th>
       <th align="center">YAML</th>
     </tr>
   </thead>
   <tbody>
-    <tr><th colspan="3" align="left">Default configuration provided</th></tr>
     <tr>
+      <td><strong>Default</strong></td>
       <td>Default configuration provided by PowerDNS</td>
       <td align="center"><a href="./lua/default_config.lua">LUA</a></td>
       <td align="center"><a href="./yaml/default_config.yml">YAML</a></td>
     </tr>
-    <tr><th colspan="3" align="left">Administration</th></tr>
     <tr>
+      <td><strong>Administration</strong></td>
       <td>Enable web admin and console interfaces for easier management</td>
       <td align="center"><a href="./lua/admin_config.lua">LUA</a></td>
       <td align="center"><a href="./yaml/admin_config.yml">YAML</a></td>
     </tr>
-    <tr><th colspan="3" align="left">DoX services</th></tr>
     <tr>
+      <td rowspan="2"><strong>DoX services</strong></td>
       <td>Enable secure DNS protocols such as DoT (DNS over TLS), DoH (DNS over HTTPS), and DoQ (DNS over QUIC)</td>
       <td align="center"><a href="./lua/services_dox.lua">LUA</a></td>
       <td align="center"><a href="./yaml/services_dox.yml">YAML</a></td>
@@ -38,14 +39,14 @@ Configuration examples for DNSdist PowerDNS
       <td align="center"><a href="./lua/services_dnscrypt.lua">LUA</a></td>
       <td align="center"><a href="./yaml/services_dnscrypt.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/services_dnscrypt.lua">LUA</a></td>
     </tr>
-    <tr><th colspan="3" align="left">Backend management</th></tr>
     <tr>
+      <td><strong>Backend management</strong></td>
       <td>Dynamic pool creation with hostname instead of IP</td>
       <td align="center"><a href="./lua/backend_hostname.lua">LUA</a></td>
       <td align="center"><a href="./yaml/backend_hostname.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/backend_hostname.lua">LUA</a></td>
     </tr>
-    <tr><th colspan="3" align="left">DNS Traffic Routing</th></tr>
     <tr>
+      <td rowspan="6"><strong>DNS Traffic Routing</strong></td>
       <td>Match domain queries using regular expressions</td>
       <td align="center"><a href="./lua/routing_regex.lua">LUA</a></td>
       <td align="center"><a href="./yaml/routing_regex.yml">YAML</a></td>
@@ -57,7 +58,7 @@ Configuration examples for DNSdist PowerDNS
     </tr>
     <tr>
       <td>Route traffic based on ECS (EDNS Client Subnet)</td>
-      <td align="center"><a href="./lua/routing_decode_ecs.lua">LUA</a> (<a href="./lua/lib/decode_ecs.lua">lib</a>)</td>
+      <td align="center"><a href="./lua/routing_decode_ecs.lua">LUA</a>&nbsp;(<a href="./lua/lib/decode_ecs.lua">lib</a>)</td>
       <td align="center"><a href="./yaml/routing_decode_ecs.yml">YAML</a></td>
     </tr>
     <tr>
@@ -75,8 +76,8 @@ Configuration examples for DNSdist PowerDNS
       <td align="center"><a href="./lua/routing_add_proxyprotocol.lua">LUA</a></td>
       <td align="center"><a href="./yaml/routing_add_ip_proxyprotocol.yml">YAML</a></td>
     </tr>
-    <tr><th colspan="3" align="left">Security</th></tr>
     <tr>
+      <td rowspan="8"><strong>Security</strong></td>
       <td>Ads/Malwares blocking with external CDB database</td>
       <td align="center"><a href="./lua/security_blacklist_cdb.lua">LUA</a></td>
       <td align="center"><a href="./yaml/security_blacklist_cdb.yml">YAML</a></td>
@@ -116,8 +117,8 @@ Configuration examples for DNSdist PowerDNS
       <td align="center"><a href="./lua/security_spoofing_txt_lua.lua">LUA</a></td>
       <td align="center"><a href="./yaml/security_spoofing_txt_lua.yml">YAML</a></td>
     </tr>
-    <tr><th colspan="3" align="left">Logging DNS traffic with <a href="https://github.com/dmachard/DNS-collector">DNS-collector</a></th></tr>
     <tr>
+      <td rowspan="3"><strong>Logging</strong><br>(<a href="https://github.com/dmachard/DNS-collector">DNS-collector</a>)</td>
       <td>Remote DNS logging with DNSTAP protocol</td>
       <td align="center"><a href="./lua/logging_dnstap.lua">LUA</a></td>
       <td align="center"><a href="./yaml/logging_dnstap.yml">YAML</a></td>
@@ -132,8 +133,8 @@ Configuration examples for DNSdist PowerDNS
       <td align="center"><a href="./lua/logging_protobuf.lua">LUA</a></td>
       <td align="center"><a href="./yaml/logging_protobuf.yml">YAML</a></td>
     </tr>
-    <tr><th colspan="3" align="left">Miscs</th></tr>
     <tr>
+      <td rowspan="7"><strong>Miscs</strong></td>
       <td>Set RD (Recursive Desired) flag</td>
       <td align="center"><a href="./lua/miscs_set_rd_flags.lua">LUA</a></td>
       <td align="center"><a href="./yaml/miscs_set_rd_flags.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/miscs_set_rd_flags.lua">LUA</a></td>
