@@ -23,12 +23,6 @@ netmask_groups:
 
 query_rules:
   - action:
-      pool_name: quaddns
-      type: Pool
-    name: ecs rule
-    selector:
-      type: Lua
-  - action:
       pool_name: default
       type: Pool
     name: default rule
