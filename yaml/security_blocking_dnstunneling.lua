@@ -4,9 +4,7 @@ enableLuaConfiguration()
 blacklistedIPs=TimedIPSetRule()
 
 local ratelimited_ips = {}
-
 local ratelimited_duration = 10 -- in seconds
-
 local blocking_duration = 60 -- in seconds
 
 local function blacklistIP(dq)

@@ -14,7 +14,7 @@ binds:
 # dnsdist with reload this database every 3600s
 key_value_stores:
   cdb:
-    - file_name: /etc/dnsdist/conf.d/blocklist.cdb
+    - file_name: /etc/dnsdist/blocklist.cdb
       name: kvs
       refresh_delay: 3600
   lookup_keys:
@@ -27,7 +27,7 @@ query_rules:
   - action:
       tag: policy_block
       type: SetTag
-      value: ""
+      value: "true"
     selector:
       kvs_name: kvs
       lookup_key_name: qname-text-key

@@ -1,19 +1,12 @@
 enableLuaConfiguration()
 
 local stateDir = "/var/lib/dnsdist"
-
 local providerPub = stateDir .. "/providerPublic.key"
-
 local providerPriv = stateDir .. "/providerPrivate.key"
-
 local resolverCert = stateDir .. "/resolver.cert"
-
 local resolverKey = stateDir .. "/resolver.key"
-
 local serialFile = stateDir .. "/serial"
-
 local certValidity = 43200    -- 12 hours
-
 local rotateInterval = 21600  -- 6 hours
 
 local function fileExists(path)
@@ -49,7 +42,6 @@ if not (fileExists(providerPub) and fileExists(providerPriv)) then
 end
 
 local serial = readSerial()
-
 local now = os.time()
 
 generateDNSCryptCertificate(
