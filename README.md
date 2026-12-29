@@ -37,7 +37,7 @@ Configuration examples for DNSdist PowerDNS
 | --- | --- | --- |
 | Match domain queries using regular expressions | [LUA](./lua/routing_regex.lua) | [YAML](./yaml/routing_regex.yml) |
 | Tag DNS traffic and apply specific rules | [LUA](./lua/routing_tag_traffic.lua) | [YAML](./yaml/routing_tag_traffic.yml) |
-| Route traffic based on ECS (EDNS Client Subnet) | [LUA](./lua/decode_ecs.lua) | [YAML](./yaml/routing_decode_ecs.yml) |
+| Route traffic based on ECS (EDNS Client Subnet) | [LUA](./lua/routing_decode_ecs.lua) ([lib](./lua/lib/decode_ecs.lua)) | [YAML](./yaml/routing_decode_ecs.yml) |
 | Split resolution | [LUA](./lua/routing_split_resolution.lua) | [YAML](./yaml/routing_split_resolution.yml) |
 | Read client source IP via Proxy Protocol and apply custom routing | [LUA](./lua/routing_read_proxyprotocol.lua) | [YAML](./yaml/routing_read_ip_proxyprotocol.yml) |
 | Add client source IP using Proxy Protocol | [LUA](./lua/routing_add_proxyprotocol.lua) | [YAML](./yaml/routing_add_ip_proxyprotocol.yml) |
