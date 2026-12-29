@@ -13,8 +13,8 @@ Configuration examples for DNSdist PowerDNS
     <tr>
       <th align="left">Category</th>
       <th align="left">Example</th>
-      <th align="center">LUA</th>
-      <th align="center">YAML</th>
+      <th align="center">LUA<br>(v1)</th>
+      <th align="center">YAML<br>(&ge;&nbsp;v2)</th>
     </tr>
   </thead>
   <tbody>
