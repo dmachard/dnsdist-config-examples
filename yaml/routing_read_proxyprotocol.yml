@@ -1,0 +1,35 @@
+# list netmask or ip to
+binds:
+  - enable_proxy_protocol: true
+    listen_address: 0.0.0.0:53
+    protocol: Do53
+    reuseport: true
+
+netmask_groups:
+  - name: nmg
+    netmasks:
+      - 192.168.1.251/32
+
+proxy_protocol:
+  acl:
+    - 192.168.1.17/32
+
+query_rules:
+  - action:
+      pool_name: google
+      type: Pool
+    selector:
+      selectors:
+        - netmask_group_name: nmg
+          quiet: true
+          source: true
+          type: NetmaskGroup
+        - option_type: 1
+          option_value: 192.168.1.17
+          type: ProxyProtocolValue
+      type: And
+  - action:
+      rcode: REFUSED
+      type: RCode
+    selector:
+      type: All

@@ -15,6 +15,7 @@ binds:
 query_rules:
   - action:
       function_code: |
+        local blackholeDomains = newSuffixMatchNode()
         function onRegisterDomain(dq)
             if blackholeDomains:check(dq.qname) then
                 infolog("removing domain: " ..  dq.qname:toString() .. " from blacklist")
@@ -33,6 +34,7 @@ query_rules:
   # Refused all domains blacklisted
   - action:
       function_code: |
+        local blackholeDomains = newSuffixMatchNode()
         function onBlacklistDomain(dq)
             if blackholeDomains:check(dq.qname) then
                 return DNSAction.Refused

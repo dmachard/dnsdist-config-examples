@@ -1,53 +1,40 @@
-acl:
-  - 0.0.0.0/0
-
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    threads: 2
-
-pools:
-  - name: default
-  - name: google
-
+# backends
 backends:
-  - address: "1.1.1.1:53"
-    protocol: Do53
-    pools:
-      - default
-  - address: "9.9.9.9:53"
-    protocol: Do53
-    pools:
-      - default
-  - address: "8.8.8.8:53"
-    protocol: Do53
+  - address: 8.8.8.8:53
     pools:
       - google
+    protocol: Do53
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
 
+# listen
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# tag DNS queries for google.com
 query_rules:
-  - name: "tag google queries"
+  - action:
+      tag: google-tag
+      type: SetTag
+      value: matched
     selector:
-      type: QNameSuffix
       suffixes:
         - google.com
-    action:
-      type: SetTag
-      tag: google
-      value: matched
-  
-  - name: "google rule"
-    selector:
-      type: Tag
-      tag: google
-      value: matched
-    action:
-      type: Pool
+      type: QNameSuffix
+  # route all google.com dns resolution to the specific pool of server
+  - action:
       pool_name: google
-
-  - name: "default rule"
+      type: Pool
+    selector:
+      tag: google-tag
+      type: Tag
+      value: matched
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
     selector:
       type: All
-    action:
-      type: Pool
-      pool_name: default

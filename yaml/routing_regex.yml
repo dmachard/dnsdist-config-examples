@@ -1,43 +1,30 @@
-
-acl:
-  - 0.0.0.0/0
-
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    threads: 2
-
-pools:
-  - name: default
-  - name: google
-
+# backends
 backends:
-  - address: "1.1.1.1:53"
+  - address: 8.8.8.8:53
+    pools:
+      - gcp
     protocol: Do53
+  - address: 1.1.1.1:53
     pools:
       - default
-  - address: "9.9.9.9:53"
     protocol: Do53
-    pools:
-      - default
-  - address: "8.8.8.8:53"
-    protocol: Do53
-    pools:
-      - google
 
+# listen
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# match traffic for googleapi
 query_rules:
-  - name: "gcp rule"
-    selector:
-      type: Regex
-      expression: ".*\\.googleapis\\.com"
-    action:
+  - action:
+      pool_name: gcp
       type: Pool
-      pool_name: google
-
-  - name: "default rule"
+    selector:
+      expression: .*\.googleapis\.com
+      type: Regex
+  # default routing rule
+  - action:
+      pool_name: default
+      type: Pool
     selector:
       type: All
-    action:
-      type: Pool
-      pool_name: default

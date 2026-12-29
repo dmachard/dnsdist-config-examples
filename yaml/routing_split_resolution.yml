@@ -1,217 +1,213 @@
 acl:
-  - "0.0.0.0/0"
-  - "::/0"
+  - 127.0.0.0/8
+  - 10.0.0.0/8
+  - 100.64.0.0/10
+  - 169.254.0.0/16
+  - 192.168.0.0/16
+  - 172.16.0.0/12
+  - ::1/128
+  - fc00::/7
+  - fe80::/10
+  - ::/0
 
-binds:
-  - listen_address: "192.168.1.253:53"
-    protocol: "Do53"
-    reuseport: true
-
-  - listen_address: "172.16.0.253:53"
-    protocol: "Do53"
-    reuseport: true
-
-webserver:
-  listen_addresses:
-    - "0.0.0.0:8980"
-  acl:
-    - 0.0.0.0/0
-  password: badpassword
-  api_key: badkey
-  hash_plaintext_credentials: true
-  api_requires_authentication: false
-
-packet_caches:
-  - name: "cache"
-    size: 50000
-
-pools:
-  - name: "default"
-    packet_cache: "cache"
-
+# default pool
 backends:
-  - address: "127.0.0.1:5301"
-    protocol: "Do53"
+  - address: 127.0.0.1:5301
     pools:
-      - "default"
+      - default
+    protocol: Do53
 
-remote_logging:
-  dnstap_loggers:
-    - name: "remote_logging"
-      transport: tcp
-      address: "127.0.0.1:6000"
-      connection_count: 1
+# listen
+binds:
+  - listen_address: 192.168.1.253:53
+    protocol: Do53
+    reuseport: true
+  - listen_address: 172.16.0.253:53
+    protocol: Do53
+    reuseport: true
 
+cache_hit_response_rules:
+  - action:
+      identity: dnsdist_pass
+      logger_name: fstl
+      type: DnstapLog
+    selector:
+      tag: policy
+      type: Tag
+      value: pass
+
+# block invalid resolution
 key_value_stores:
   cdb:
-    - name: "blocklist_cdb"
-      file_name: /etc/dnsdist/blocklist.cdb
+    - file_name: /etc/dnsdist/conf.d/blocklist.cdb
+      name: kvs
       refresh_delay: 3600
   lookup_keys:
     qname_keys:
-      - name: "lookup_qname"
+      - name: qname-text-key
         wire_format: false
 
+# enable dns caching
+packet_caches:
+  - name: pc
+    size: 50000
+
+pools:
+  - name: default
+    packet_cache: pc
+
 query_rules:
-  # detected blocked domains
-  # log it through dnstap and spoof answer with localhost ip
-  - name: "search for blacklisted domain from cdb database"
+  - action:
+      tag: policy
+      type: SetTag
+      value: block
     selector:
+      kvs_name: kvs
+      lookup_key_name: qname-text-key
       type: KeyValueStoreLookup
-      kvs_name: "blocklist_cdb"
-      lookup_key_name: "lookup_qname"
-    action:
-      type: SetTag
-      tag: "policy"
-      value: "blocked"
-
-  - name: "log blocked domains"
-    selector:
-      type: Tag
-      tag: "policy"
-      value: "blocked"
-    action:
+  - action:
+      identity: dnsdist_block
+      logger_name: fstl
       type: DnstapLog
-      identity: "dnsdist2_blocked"
-      logger_name: "remote_logging"
-
-  - name: "spoof blocking traffic"
     selector:
+      tag: policy
       type: Tag
-      tag: "policy"
-      value: "blocked"
-    action:
-      type: Spoof
+      value: block
+  - action:
       ips:
-        - "127.0.0.1"
-        - "::1"
-
-  # detect A homelab domain queries from LAN subnet ("192.168.1.0/24")
-  # log it through dnstap and spoof answer with homelab LAN ip
-  - name: "tag A queries from LAN subnet"
+        - 127.0.0.1
+        - ::1
+      type: Spoof
     selector:
-      type: "And"
-      selectors:
-        - type: "NetmaskGroup"
-          netmasks:
-            - "192.168.1.0/24"
-        - type: "QType"
-          qtype: "A"
-        - type: Regex
-          expression: ".*\\.homelab\\.tld"
-    action:
+      tag: policy
+      type: Tag
+      value: block
+  # internal
+  - action:
+      tag: policy
       type: SetTag
-      tag: "policy"
-      value: "home_ip4"
-
-  - name: "log home taggued queries"
+      value: home
     selector:
-      type: "Or"
       selectors:
-        - type: "Tag" 
-          tag: "policy"
-          value: "home_ip4"
-    action:
-      type: DnstapLog
-      identity: "dnsdist2_home"
-      logger_name: "remote_logging"
-
-  - name: "spoof home_ip4 taggued domain queries"
-    selector:
-      type: Tag
-      tag: "policy"
-      value: "home_ip4"
-    action:
-      type: Spoof
-      ips:
-        - "192.168.1.253"
-
-  # detect A homelab domain queries from VPN subnet ("172.16.0.0/12")
-  # log it through dnstap and spoof answer with homelab VPN ip
-  - name: "tag A queries from VPN subnet"
-    selector:
-      type: "And"
-      selectors:
-        - type: "NetmaskGroup"
-          netmasks:
-            - "172.16.0.0/12"
-        - type: "QType"
-          qtype: "A"
-        - type: Regex
-          expression: ".*\\.homelab\\.tld"
-    action:
+        - netmasks:
+            - 192.168.1.0/24
+          type: NetmaskGroup
+        - qtype: A
+          type: QType
+        - expression: .*\.homelab\.tld
+          type: Regex
+      type: And
+  - action:
+      tag: policy
       type: SetTag
-      tag: "policy"
-      value: "vpn_ip4"
-
-  - name: "log vpn taggued queries"
+      value: home
     selector:
-      type: "Or"
       selectors:
-        - type: "Tag"
-          tag: "policy"
-          value: "vpn_ip4"
-    action:
+        - netmasks:
+            - 192.168.1.0/24
+          type: NetmaskGroup
+        - qtype: AAAA
+          type: QType
+        - expression: .*\.homelab\.tld
+          type: Regex
+      type: And
+  - action:
+      identity: dnsdist_home
+      logger_name: fstl
       type: DnstapLog
-      identity: "dnsdist2_vpn"
-      logger_name: "remote_logging"
-
-  - name: "spoof vpn_ip4 taggued domain queries"
     selector:
+      tag: policy
       type: Tag
-      tag: "policy"
-      value: "vpn_ip4"
-    action:
-      type: Spoof
+      value: home
+  - action:
       ips:
-        - "172.16.0.253"
-
-  # handle other queries
-  - name: "tag other queries"
+        - 192.168.1.253
+      type: Spoof
+    selector:
+      tag: policy
+      type: Tag
+      value: home
+  # vpn
+  - action:
+      tag: policy
+      type: SetTag
+      value: vpn
+    selector:
+      selectors:
+        - netmasks:
+            - 172.16.0.0/12
+          type: NetmaskGroup
+        - qtype: A
+          type: QType
+        - expression: .*\.homelab\.tld
+          type: Regex
+      type: And
+  - action:
+      tag: policy
+      type: SetTag
+      value: vpn
+    selector:
+      selectors:
+        - netmasks:
+            - 172.16.0.0/12
+          type: NetmaskGroup
+        - qtype: AAAA
+          type: QType
+        - expression: .*\.homelab\.tld
+          type: Regex
+      type: And
+  - action:
+      identity: dnsdist_vpn
+      logger_name: fstl
+      type: DnstapLog
+    selector:
+      tag: policy
+      type: Tag
+      value: vpn
+  - action:
+      ips:
+        - 172.16.0.253
+      type: Spoof
+    selector:
+      tag: policy
+      type: Tag
+      value: vpn
+  # handle the rest
+  - action:
+      tag: policy
+      type: SetTag
+      value: pass
     selector:
       type: All
-    action:
-      type: SetTag
-      tag: "policy"
-      value: "other"
-
-  - name: "log other queries"
-    selector:
-      type: "Tag"
-      tag: "policy"
-      value: "other"
-    action:
+  - action:
+      identity: dnsdist_pass
+      logger_name: fstl
       type: DnstapLog
-      identity: "dnsdist2_other"
-      logger_name: "remote_logging"
-
-  - name: "log other queries"
     selector:
-      type: "Tag"
-      tag: "policy"
-      value: "other" 
-    action:
+      tag: policy
+      type: Tag
+      value: pass
+  - action:
+      pool_name: default
       type: Pool
-      pool_name: "default"
+    selector:
+      tag: policy
+      type: Tag
+      value: pass
+
+# enable dnstap
+remote_logging:
+  dnstap_loggers:
+    - address: 127.0.0.1:6000
+      name: fstl
+      transport: tcp
 
 response_rules:
-  - name: "log other responses"
-    selector:
-      type: "Tag"
-      tag: "policy"
-      value: "other"
-    action:
+  - action:
+      identity: dnsdist_pass
+      logger_name: fstl
       type: DnstapLog
-      identity: "dnsdist2_other"
-      logger_name: "remote_logging"
-
-cache_hit_response_rules:
-  - name: "log other responses from cache"
     selector:
-      type: "Tag"
-      tag: "policy"
-      value: "other"    
-    action:
-      type: DnstapLog
-      identity: "dnsdist2_cache"
-      logger_name: "remote_logging"
+      tag: policy
+      type: Tag
+      value: pass

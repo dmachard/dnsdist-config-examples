@@ -9,22 +9,8 @@ binds:
   - listen_address: 0.0.0.0:53
     protocol: Do53
 
-# register the IP address to blacklist from the Notify
-# dig @127.0.0.1 -p 5553 +opcode=notify +tcp 172.17.0.1
+# Refused all IP addresses blacklisted
 query_rules:
-  - action:
-      function_code: |
-        function onRegisterIP(dq)
-            infolog("blacklisting IP: " .. dq.qname:toStringNoDot() .. " during " .. blocking_duration .. " seconds")
-            blacklistedIPs:add(newCA(dq.qname:toStringNoDot()), blocking_duration)
-            return DNSAction.Spoof, "success"
-        end
-        return onRegisterIP
-      type: Lua
-    selector:
-      code: Notify
-      type: Opcode
-  # Refused all IP addresses blacklisted
   - action:
       rcode: REFUSED
       type: RCode

@@ -1,0 +1,18 @@
+# enable proxy protocol
+backends:
+  - address: 1.1.1.1:53
+    protocol: Do53
+    use_proxy_protocol: true
+
+# add proxy value on all queries
+query_rules:
+  - action:
+      function_code: |
+        function addProxyProtocolValues(dq)
+          dq:addProxyProtocolValue(1, dq.localaddr:tostring() )
+          return DNSAction.None
+        end
+        return addProxyProtocolValues
+      type: Lua
+    selector:
+      type: All

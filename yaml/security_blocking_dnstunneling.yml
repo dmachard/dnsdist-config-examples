@@ -40,9 +40,9 @@ query_rules:
     selector:
       selectors:
         - selectors:
-            - qtype: "10"
+            - qtype: TYPE10
               type: QType
-            - qtype: "65399"
+            - qtype: TYPE65399
               type: QType
           type: Or
         - selector:
@@ -117,35 +117,6 @@ query_rules:
       type: DnstapLog
     selector:
       tag: malicious_ratelimiting
-      type: Tag
-  # finally refuses and blacklist client ip during limited time
-  - action:
-      function_code: |
-        -- blacklist ip during 60s
-        blacklistedIPs=TimedIPSetRule()
-        local blocking_duration = 60 -- in seconds
-        function blacklistIP(dq)
-           blacklistedIPs:add(dq.remoteaddr, blocking_duration)
-           return DNSAction.Refused
-        end
-        return blacklistIP
-      type: Lua
-    selector:
-      tag: malicious_qtypes
-      type: Tag
-  - action:
-      function_code: |
-        -- blacklist ip during 60s
-        blacklistedIPs=TimedIPSetRule()
-        local blocking_duration = 60 -- in seconds
-        function blacklistIP(dq)
-           blacklistedIPs:add(dq.remoteaddr, blocking_duration)
-           return DNSAction.Refused
-        end
-        return blacklistIP
-      type: Lua
-    selector:
-      tag: malicious_longqnames
       type: Tag
   - action:
       function_code: |

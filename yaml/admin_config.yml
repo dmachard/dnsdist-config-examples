@@ -1,49 +1,60 @@
-webserver:
-  listen_addresses:
-    - "0.0.0.0:8080"
-  acl:
-    - 0.0.0.0/0
-  password: badpassword
-  api_key: badkey
-  hash_plaintext_credentials: true
-  api_requires_authentication: false
-
-console:
-  listen_address: "0.0.0.0:5199"
-  key: "pVC5gO/HECwOfgFzQDjAy6v5mWYmpwcj2h546GjqDgg="
-  acl:
-    - 0.0.0.0/0
-
+# allow all IP access
 acl:
   - 0.0.0.0/0
 
+# pool of backend dns
+backends:
+  - address: 1.1.1.1:53
+    pools:
+      - default
+    protocol: Do53
+  - address: 9.9.9.9:53
+    pools:
+      - default
+    protocol: Do53
+  - address: 8.8.8.8:53
+    pools:
+      - default
+    protocol: Do53
+  - address: 8.8.4.4:53
+    pools:
+      - default
+    protocol: Do53
+  - address: 1.0.0.1:53
+    pools:
+      - default
+    protocol: Do53
+
+# bind on ip any
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+    reuseport: true
+
+# admin interface control
+console:
+  key: pVC5gO/HECwOfgFzQDjAy6v5mWYmpwcj2h546GjqDgg=
+  listen_address: 0.0.0.0:5199
+
+# default routing
+query_rules:
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+# disable security feature polling
 security_polling:
   suffix: ""
 
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    threads: 2
-
-backends:
-  - address: "8.8.8.8:53"
-    protocol: Do53
-    pools:
-      - "public_resolvers"
-  - address: "1.1.1.1:53"
-    protocol: Do53
-    pools:
-      - "public_resolvers"
-  - address: "9.9.9.9:53"
-    protocol: Do53
-    pools:
-      - "public_resolvers"
-
-query_rules:
-  - name: "default route"
-    selector:
-      type: "All"
-    action:
-      type: "Pool"
-      pool_name: "public_resolvers"
+# start the web server on port 8080
+webserver:
+  acl:
+    - 0.0.0.0/0
+  api_key: changeme
+  api_requires_authentication: false
+  hash_plaintext_credentials: true
+  listen_addresses:
+    - 0.0.0.0:8080
+  password: changeme

@@ -1,10 +1,18 @@
 enableLuaConfiguration()
 
+-- blacklist ip during 60s
+blacklistedIPs=TimedIPSetRule()
+
 local ratelimited_ips = {}
 
 local ratelimited_duration = 10 -- in seconds
 
 local blocking_duration = 60 -- in seconds
+
+local function blacklistIP(dq)
+   blacklistedIPs:add(dq.remoteaddr, blocking_duration)
+   return DNSAction.Refused
+end
 
 function maintenance()
   local now = os.time()
@@ -23,6 +31,15 @@ function maintenance()
         v.queries = 0
   end
 end
+
+-- finally refuses and blacklist client ip during limited time
+addAction(TagRule('malicious_qtypes'), LuaAction(blacklistIP))
+
+addAction(TagRule('malicious_longqnames'), LuaAction(blacklistIP))
+
+-- Rate exceeded detection with automatic ip blacklisting during 60s
+--  * max bw to 1000bytes/s during 5s
+local dbr = dynBlockRulesGroup()
 
 -- check dynamic rule every second
 function maintenance()

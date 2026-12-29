@@ -1,51 +1,38 @@
 acl:
   - 0.0.0.0/0
+  - ::/0
+
+backends:
+  - address: 8.8.8.8
+    pools:
+      - default
+    protocol: Do53
 
 binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
+  - listen_address: 0.0.0.0:53
     protocol: Do53
-    threads: 2
-  
-  - listen_address: "0.0.0.0:853"
+  - listen_address: 0.0.0.0:853
     protocol: DoT
     tls:
       certificates:
         - certificate: /etc/dnsdist/cert.pem
           key: /etc/dnsdist/key.pem
-
-  - listen_address: "0.0.0.0:853"
+  - listen_address: 0.0.0.0:853
     protocol: DoQ
     tls:
       certificates:
         - certificate: /etc/dnsdist/cert.pem
           key: /etc/dnsdist/key.pem
-
-  - listen_address: "0.0.0.0:443"
-    protocol: DoH
-    tls:
-      certificates:
-        - certificate: /etc/dnsdist/cert.pem
-          key: /etc/dnsdist/key.pem
-
-  - listen_address: "0.0.0.0:443"
+  - listen_address: 0.0.0.0:443
     protocol: DoH3
     tls:
       certificates:
         - certificate: /etc/dnsdist/cert.pem
           key: /etc/dnsdist/key.pem
 
-backends:
-  - address: "1.1.1.1:53"
-    protocol: Do53
-    pools:
-      - default
-
 query_rules:
-  - name: "default rule"
+  - action:
+      pool_name: default
+      type: Pool
     selector:
       type: All
-    action:
-      type: Pool
-      pool_name: default
-

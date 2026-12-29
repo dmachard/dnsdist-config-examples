@@ -1,65 +1,51 @@
-
-acl:
-  - 0.0.0.0/0
-
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    threads: 2
-
-packet_caches:
-  - name: cache
-    size: 100
-
-pools:
-  - name: default
-    packet_cache: cache
-
+# backend dns
 backends:
-  - address: "1.1.1.1:53"
-    protocol: Do53
+  - address: 1.1.1.1:53
     pools:
       - default
+    protocol: Do53
 
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# log all replies from cache
+cache_hit_response_rules:
+  - action:
+      identity: dnsdist_server
+      logger_name: tap_logging
+      type: DnstapLog
+    selector:
+      type: All
+
+# log all queries
+query_rules:
+  - action:
+      identity: dnsdist_server
+      logger_name: tap_logging
+      type: DnstapLog
+    selector:
+      type: All
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+# init remote logger
 remote_logging:
   dnstap_loggers:
-    - name: remote_logging
+    - address: 192.168.1.20:6000
+      name: tap_logging
       transport: tcp
-      address: "192.168.1.16:6000"
-      connection_count: 2
 
-query_rules:
-  - name: "log all queries"
-    selector:
-      type: All
-    action:
-      type: DnstapLog
-      identity: dnsdist_v2
-      logger_name: remote_logging
-
-  - name: "default rule"
-    selector:
-      type: All
-    action:
-      type: Pool
-      pool_name: default
-
+# log all replies
 response_rules:
-  - name: log all responses
+  - action:
+      identity: dnsdist_server
+      logger_name: tap_logging
+      type: DnstapLog
     selector:
       type: All
-    action:
-      type: DnstapLog
-      identity: dnsdist_v2
-      logger_name: remote_logging
-
-cache_hit_response_rules:
-  - name: log all responses from cache
-    selector:
-      type: All
-    action:
-      type: DnstapLog
-      identity: dnsdist_v2_cache
-      logger_name: remote_logging
-

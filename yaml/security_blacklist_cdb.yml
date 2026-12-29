@@ -1,60 +1,48 @@
-acl:
-  - 0.0.0.0/0
-
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    enable_proxy_protocol: true
-    threads: 2
-
+# backend dns
 backends:
-  - address: "1.1.1.1:53"
-    protocol: Do53
+  - address: 1.1.1.1:53
     pools:
       - default
+    protocol: Do53
 
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# open your CDB database, example available here https://github.com/dmachard/blocklist-domains
+# dnsdist with reload this database every 3600s
 key_value_stores:
   cdb:
-    - name: blocklist_cdb
-      file_name: /etc/dnsdist/blocklist.cdb
+    - file_name: /etc/dnsdist/conf.d/blocklist.cdb
+      name: kvs
       refresh_delay: 3600
   lookup_keys:
     qname_keys:
-      - name: lookup_qname
+      - name: qname-text-key
         wire_format: false
 
+# block domains ?
 query_rules:
-  - name: "tag ads traffic with cdb database"
-    selector:
-      type: KeyValueStoreLookup
-      kvs_name: blocklist_cdb
-      lookup_key_name: lookup_qname
-    action:
+  - action:
+      tag: policy_block
       type: SetTag
-      tag: policy_block
       value: ""
-
-
-  - name: "blocklist cdb rule"
     selector:
-      type: Tag
-      tag: policy_block
-      value: ""
-    action:
-      type: Spoof
+      kvs_name: kvs
+      lookup_key_name: qname-text-key
+      type: KeyValueStoreLookup
+  - action:
       ips:
-        - "127.0.0.1"
-        - "::1"
-# or answer with NXDOMAIN
-# where the lua example can use the name NXDomain, yaml needs RCode digit at this moment
-#    action:
-#      type: RCode
-#      rcode: 3
-
-  - name: "default rule"
+        - 127.0.0.1
+        - ::1
+      type: Spoof
+    selector:
+      tag: policy_block
+      type: Tag
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
     selector:
       type: All
-    action:
-      type: Pool
-      pool_name: default

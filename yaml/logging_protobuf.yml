@@ -1,54 +1,52 @@
-acl:
-  - 0.0.0.0/0
-
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    threads: 2
-
+# backend dns
 backends:
-  - address: "1.1.1.1:53"
-    protocol: Do53
+  - address: 1.1.1.1:53
     pools:
       - default
+    protocol: Do53
 
+# listen on localhost
+binds:
+  - listen_address: 0.0.0.0:53
+    protocol: Do53
+
+# log all replies from cache
+cache_hit_response_rules:
+  - action:
+      include_cname: true
+      logger_name: protobuf_logging
+      server_id: dnsdist_server
+      type: RemoteLog
+    selector:
+      type: All
+
+# log all queries
+query_rules:
+  - action:
+      logger_name: protobuf_logging
+      server_id: dnsdist_server
+      type: RemoteLog
+    selector:
+      type: All
+  # default rule
+  - action:
+      pool_name: default
+      type: Pool
+    selector:
+      type: All
+
+# init remote logger
 remote_logging:
   protobuf_loggers:
-    - name: protobuf_logging
-      address: 192.168.1.16:6001
-      connection_count: 2
+    - address: 192.168.1.20:6000
+      name: protobuf_logging
 
-query_rules:
-  - name: "log all queries with protobuf"
-    selector:
-      type: All
-    action:
-      type: RemoteLog
-      server_id: dnsdist_v2
-      logger_name: protobuf_logging
-
-  - name: "default rule"
-    selector:
-      type: All
-    action:
-      type: Pool
-      pool_name: default
-
+# log all replies
 response_rules:
-  - name: "log all responses with protobuf"
+  - action:
+      include_cname: true
+      logger_name: protobuf_logging
+      server_id: dnsdist_server
+      type: RemoteLog
     selector:
       type: All
-    action:
-      type: RemoteLog
-      server_id: dnsdist_v2
-      logger_name: protobuf_logging
-
-cache_hit_response_rules:
-  - name: "log all responses from cache with protobuf"
-    selector:
-      type: All
-    action:
-      type: RemoteLog
-      server_id: dnsdist_v2_cache
-      logger_name: protobuf_logging

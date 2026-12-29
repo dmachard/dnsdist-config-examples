@@ -1,77 +1,94 @@
 acl:
   - 0.0.0.0/0
 
-binds:
-  - listen_address: "0.0.0.0:53"
-    reuseport: true
-    protocol: Do53
-    threads: 2
-
 backends:
-  - address: "1.1.1.1:53"
-    protocol: Do53
+  - address: 1.1.1.1
     pools:
-      - default
+      - poolA
+    protocol: Do53
+  - address: 9.9.9.9
+    pools:
+      - poolB
+    protocol: Do53
+  - address: 8.8.8.8
+    pools:
+      - poolB
+    protocol: Do53
 
-remote_logging:
-  dnstap_loggers:
-    - name: remote_logging
-      transport: tcp
-      address: "192.168.1.16:6000"
-      connection_count: 2
+binds:
+  - doh:
+      keep_incoming_headers: true
+      paths:
+        - /dns-query
+    listen_address: 0.0.0.0:443
+    protocol: DoH
+    tls:
+      certificates:
+        - certificate: /etc/dnsdist/cert.pem
+          key: /etc/dnsdist/key.pem
 
-query_rules:
-  - name: "log all queries"
-    selector:
-      type: All
-    action:
-      type: DnstapLog
-      identity: dnsdist_v2
-      logger_name: remote_logging
-      alter_function_code: |
-        function alterDnstapQuery(dq, tap)
-          local ua = ""
-          for key,value in pairs(dq:getHTTPHeaders()) do
-            if key == 'user-agent' then
-              ua = value
-              break
-            end
-          end
-          tap:setExtra(ua)
-        end
-        return alterDnstapQuery
-
-  - name: "default rule"
-    selector:
-      type: All
-    action:
-      type: Pool
-      pool_name: default
-
-response_rules:
-  - name: log all responses
-    selector:
-      type: All
-    action:
-      type: DnstapLog
-      identity: dnsdist_v2
-      logger_name: remote_logging
-      alter_function_code: |
-        function alterDnstapResponse(dr, tap)
-          tap:setExtra(dr.pool)
-        end
-        return alterDnstapResponse
-
+# rules for replies
 cache_hit_response_rules:
-  - name: log all responses from cache
-    selector:
-      type: All
-    action:
-      type: DnstapLog
-      identity: dnsdist_v2_cache
-      logger_name: remote_logging
+  - action:
       alter_function_code: |
         function alterDnstapCachedResponse(dr, tap)
           tap:setExtra("cached")
         end
         return alterDnstapCachedResponse
+      identity: dnsdist1
+      logger_name: rl
+      type: DnstapLog
+    selector:
+      type: All
+
+# rules for queries
+query_rules:
+  - action:
+      alter_function_code: |
+        function alterDnstapQuery(dq, tap)
+          local ua = ""
+          for key,value in pairs(dq:getHTTPHeaders()) do
+            if key == 'user-agent' then
+                    ua = value
+                    break
+            end
+          end
+          tap:setExtra(ua)
+        end
+        return alterDnstapQuery
+      identity: dnsdist1
+      logger_name: rl
+      type: DnstapLog
+    selector:
+      type: All
+  - action:
+      pool_name: poolA
+      type: Pool
+    selector:
+      probability: 0.5
+      type: Proba
+  - action:
+      pool_name: poolB
+      type: Pool
+    selector:
+      type: All
+
+# init dnstap remote collector
+remote_logging:
+  dnstap_loggers:
+    - address: 192.168.1.17:6000
+      name: rl
+      transport: tcp
+
+response_rules:
+  - action:
+      alter_function_code: |
+        function alterDnstapResponse(dr, tap)
+          tap:setExtra(dr.pool)
+        end
+        return alterDnstapResponse
+      identity: dnsdist1
+      logger_name: rl
+      type: DnstapLog
+    selector:
+      type: All
