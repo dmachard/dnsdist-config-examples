@@ -6,45 +6,170 @@
 
 Configuration examples for DNSdist PowerDNS
 
-| Example | LUA | YAML |
-| --- | :---: | :---: |
-| **Default configuration provided** | | |
-| Default configuration provided by PowerDNS | [LUA](./lua/default_config.lua) | [YAML](./yaml/default_config.yml) |
-| **Administration** | | |
-| Enable web admin and console interfaces for easier management | [LUA](./lua/admin_config.lua) | [YAML](./yaml/admin_config.yml) |
-| **DoX services** | | |
-| Enable secure DNS protocols such as DoT (DNS over TLS), DoH (DNS over HTTPS), and DoQ (DNS over QUIC) | [LUA](./lua/services_dox.lua) | [YAML](./yaml/services_dox.yml) |
-| Enable DNSCrypt with automatic certificate rotation | [LUA](./lua/services_dnscrypt.lua) | [YAML](./yaml/services_dnscrypt.yml) + [LUA](./yaml/services_dnscrypt.lua) |
-| **Backend management** | | |
-| Dynamic pool creation with hostname instead of IP | [LUA](./lua/backend_hostname.lua) | [YAML](./yaml/backend_hostname.yml) + [LUA](./yaml/backend_hostname.lua) |
-| **DNS Traffic Routing** | | |
-| Match domain queries using regular expressions | [LUA](./lua/routing_regex.lua) | [YAML](./yaml/routing_regex.yml) |
-| Tag DNS traffic and apply specific rules | [LUA](./lua/routing_tag_traffic.lua) | [YAML](./yaml/routing_tag_traffic.yml) |
-| Route traffic based on ECS (EDNS Client Subnet) | [LUA](./lua/routing_decode_ecs.lua) ([lib](./lua/lib/decode_ecs.lua)) | [YAML](./yaml/routing_decode_ecs.yml) |
-| Split resolution | [LUA](./lua/routing_split_resolution.lua) | [YAML](./yaml/routing_split_resolution.yml) |
-| Read client source IP via Proxy Protocol and apply custom routing | [LUA](./lua/routing_read_proxyprotocol.lua) | [YAML](./yaml/routing_read_ip_proxyprotocol.yml) |
-| Add client source IP using Proxy Protocol | [LUA](./lua/routing_add_proxyprotocol.lua) | [YAML](./yaml/routing_add_ip_proxyprotocol.yml) |
-| **Security** | | |
-| Ads/Malwares blocking with external CDB database | [LUA](./lua/security_blacklist_cdb.lua) | [YAML](./yaml/security_blacklist_cdb.yml) |
-| Blackhole/spoofing domains with external files | [LUA](./lua/security_blackhole_domains.lua) | [YAML](./yaml/security_blackhole_domains.yml) |
-| DNS tunneling blocking | [LUA](./lua/security_blocking_dnstunneling.lua) | [YAML](./yaml/security_blocking_dnstunneling.yml) + [LUA](./yaml/security_blocking_dnstunneling.lua) |
-| Blacklist IP addresses with DNS UPDATE control and dynamic blocking duration | [LUA](./lua/security_blacklist_ip_dnsupdate.lua) | [YAML](./yaml/security_blacklist_ip_dnsupdate.yml) |
-| Blacklist IP during XX seconds, managed with DNS notify and TTL for duration | [LUA](./lua/security_blacklist_ip_notify.lua) | [YAML](./yaml/security_blacklist_ip_notify.yml) |
-| List of temporarily blocked domains, managed with DNS notify | [LUA](./lua/security_blocklist_domains.lua) | [YAML](./yaml/security_blocklist_domains.yml) |
-| Spoofing DNS responses like TXT, A, AAAA, MX and more... | [LUA](./lua/security_spoofing_qtype.lua) | [YAML](./yaml/security_spoofing_qtype.yml) |
-| Spoofing TXT records dynamically per domain with `LuaAction` and `DNSAction.SpoofRaw` | [LUA](./lua/security_spoofing_txt_lua.lua) | [YAML](./yaml/security_spoofing_txt_lua.yml) |
-| **Logging DNS traffic with [DNS-collector](https://github.com/dmachard/DNS-collector)** | | |
-| Remote DNS logging with DNSTAP protocol | [LUA](./lua/logging_dnstap.lua) | [YAML](./yaml/logging_dnstap.yml) |
-| Add extra informations in DNStap field | [LUA](./lua/logging_dnstap_extra.lua) | [YAML](./yaml/logging_dnstap_extra.yml) |
-| Remote DNS logging with Protobuf protocol | [LUA](./lua/logging_protobuf.lua) | [YAML](./yaml/logging_protobuf.yml) |
-| **Miscs** | | |
-| Set RD (Recursive Desired) flag | [LUA](./lua/miscs_set_rd_flags.lua) | [YAML](./yaml/miscs_set_rd_flags.yml) + [LUA](./yaml/miscs_set_rd_flags.lua) |
-| Full configuration with load balancing on public DNS resolvers | [LUA](./lua/miscs_basic_config.lua) | [YAML](./yaml/miscs_basic_config.yml) |
-| Flush cache for domain with DNS NOTIFY | [LUA](./lua/miscs_cache_flush_notify.lua) | [YAML](./yaml/miscs_cache_flush_notify.yml) |
-| Echo capability of ip address from domain name for development | [LUA](./lua/miscs_echoip.lua) | [YAML](./yaml/miscs_echoip.yml) |
-| Resolve hostname from config | [LUA](./lua/miscs_resolve_hostname.lua) | [YAML](./yaml/miscs_resolve_hostname.yml) + [LUA](./yaml/miscs_resolve_hostname.lua) |
-| Add uniq ID between queries and replies and send it through EDNS | [LUA](./lua/miscs_add_uniqid.lua) | [YAML](./yaml/miscs_add_uniqid.yml) |
-| Set RequestorID with FFI | [LUA](./lua/miscs_ffi_requestorid.lua) | [YAML](./yaml/miscs_ffi_requestorid.yml) + [LUA](./yaml/miscs_ffi_requestorid.lua) |
+<table>
+  <thead>
+    <tr>
+      <th align="left">Example</th>
+      <th align="center">LUA</th>
+      <th align="center">YAML</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th colspan="3" align="left">Default configuration provided</th></tr>
+    <tr>
+      <td>Default configuration provided by PowerDNS</td>
+      <td align="center"><a href="./lua/default_config.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/default_config.yml">YAML</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">Administration</th></tr>
+    <tr>
+      <td>Enable web admin and console interfaces for easier management</td>
+      <td align="center"><a href="./lua/admin_config.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/admin_config.yml">YAML</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">DoX services</th></tr>
+    <tr>
+      <td>Enable secure DNS protocols such as DoT (DNS over TLS), DoH (DNS over HTTPS), and DoQ (DNS over QUIC)</td>
+      <td align="center"><a href="./lua/services_dox.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/services_dox.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Enable DNSCrypt with automatic certificate rotation</td>
+      <td align="center"><a href="./lua/services_dnscrypt.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/services_dnscrypt.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/services_dnscrypt.lua">LUA</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">Backend management</th></tr>
+    <tr>
+      <td>Dynamic pool creation with hostname instead of IP</td>
+      <td align="center"><a href="./lua/backend_hostname.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/backend_hostname.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/backend_hostname.lua">LUA</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">DNS Traffic Routing</th></tr>
+    <tr>
+      <td>Match domain queries using regular expressions</td>
+      <td align="center"><a href="./lua/routing_regex.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/routing_regex.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Tag DNS traffic and apply specific rules</td>
+      <td align="center"><a href="./lua/routing_tag_traffic.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/routing_tag_traffic.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Route traffic based on ECS (EDNS Client Subnet)</td>
+      <td align="center"><a href="./lua/routing_decode_ecs.lua">LUA</a> (<a href="./lua/lib/decode_ecs.lua">lib</a>)</td>
+      <td align="center"><a href="./yaml/routing_decode_ecs.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Split resolution</td>
+      <td align="center"><a href="./lua/routing_split_resolution.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/routing_split_resolution.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Read client source IP via Proxy Protocol and apply custom routing</td>
+      <td align="center"><a href="./lua/routing_read_proxyprotocol.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/routing_read_ip_proxyprotocol.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Add client source IP using Proxy Protocol</td>
+      <td align="center"><a href="./lua/routing_add_proxyprotocol.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/routing_add_ip_proxyprotocol.yml">YAML</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">Security</th></tr>
+    <tr>
+      <td>Ads/Malwares blocking with external CDB database</td>
+      <td align="center"><a href="./lua/security_blacklist_cdb.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_blacklist_cdb.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Blackhole/spoofing domains with external files</td>
+      <td align="center"><a href="./lua/security_blackhole_domains.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_blackhole_domains.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>DNS tunneling blocking</td>
+      <td align="center"><a href="./lua/security_blocking_dnstunneling.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_blocking_dnstunneling.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/security_blocking_dnstunneling.lua">LUA</a></td>
+    </tr>
+    <tr>
+      <td>Blacklist IP addresses with DNS UPDATE control and dynamic blocking duration</td>
+      <td align="center"><a href="./lua/security_blacklist_ip_dnsupdate.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_blacklist_ip_dnsupdate.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Blacklist IP during XX seconds, managed with DNS notify and TTL for duration</td>
+      <td align="center"><a href="./lua/security_blacklist_ip_notify.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_blacklist_ip_notify.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>List of temporarily blocked domains, managed with DNS notify</td>
+      <td align="center"><a href="./lua/security_blocklist_domains.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_blocklist_domains.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Spoofing DNS responses like TXT, A, AAAA, MX and more...</td>
+      <td align="center"><a href="./lua/security_spoofing_qtype.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_spoofing_qtype.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Spoofing TXT records dynamically per domain with <code>LuaAction</code> and <code>DNSAction.SpoofRaw</code></td>
+      <td align="center"><a href="./lua/security_spoofing_txt_lua.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/security_spoofing_txt_lua.yml">YAML</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">Logging DNS traffic with <a href="https://github.com/dmachard/DNS-collector">DNS-collector</a></th></tr>
+    <tr>
+      <td>Remote DNS logging with DNSTAP protocol</td>
+      <td align="center"><a href="./lua/logging_dnstap.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/logging_dnstap.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Add extra informations in DNStap field</td>
+      <td align="center"><a href="./lua/logging_dnstap_extra.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/logging_dnstap_extra.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Remote DNS logging with Protobuf protocol</td>
+      <td align="center"><a href="./lua/logging_protobuf.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/logging_protobuf.yml">YAML</a></td>
+    </tr>
+    <tr><th colspan="3" align="left">Miscs</th></tr>
+    <tr>
+      <td>Set RD (Recursive Desired) flag</td>
+      <td align="center"><a href="./lua/miscs_set_rd_flags.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_set_rd_flags.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/miscs_set_rd_flags.lua">LUA</a></td>
+    </tr>
+    <tr>
+      <td>Full configuration with load balancing on public DNS resolvers</td>
+      <td align="center"><a href="./lua/miscs_basic_config.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_basic_config.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Flush cache for domain with DNS NOTIFY</td>
+      <td align="center"><a href="./lua/miscs_cache_flush_notify.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_cache_flush_notify.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Echo capability of ip address from domain name for development</td>
+      <td align="center"><a href="./lua/miscs_echoip.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_echoip.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Resolve hostname from config</td>
+      <td align="center"><a href="./lua/miscs_resolve_hostname.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_resolve_hostname.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/miscs_resolve_hostname.lua">LUA</a></td>
+    </tr>
+    <tr>
+      <td>Add uniq ID between queries and replies and send it through EDNS</td>
+      <td align="center"><a href="./lua/miscs_add_uniqid.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_add_uniqid.yml">YAML</a></td>
+    </tr>
+    <tr>
+      <td>Set RequestorID with FFI</td>
+      <td align="center"><a href="./lua/miscs_ffi_requestorid.lua">LUA</a></td>
+      <td align="center"><a href="./yaml/miscs_ffi_requestorid.yml">YAML</a>&nbsp;+&nbsp;<a href="./yaml/miscs_ffi_requestorid.lua">LUA</a></td>
+    </tr>
+  </tbody>
+</table>
 
 
 ## Generating test certificates
