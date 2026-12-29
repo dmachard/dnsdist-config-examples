@@ -1,4 +1,4 @@
-addDOHLocal("0.0.0.0:443", "/etc/dnsdist/doh.crt", "/etc/dnsdist/doh.key", "/dns-query", {keepIncomingHeaders=true})
+addDOHLocal("0.0.0.0:443", "/etc/dnsdist/cert.pem", "/etc/dnsdist/key.pem", "/dns-query", {keepIncomingHeaders=true})
 setACL({'0.0.0.0/0'})
 
 newServer({address = "1.1.1.1", pool="poolA"})

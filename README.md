@@ -75,6 +75,26 @@ Configuration examples for DNSdist PowerDNS
 | Add uniq ID between queries and replies and send it through EDNS | [LUA](./lua/miscs_add_uniqid.lua) | [YAML](./yaml/miscs_add_uniqid.yml) |
 | Set RequestorID with FFI | [LUA](./lua/miscs_ffi_requestorid.lua) | [YAML](./yaml/miscs_ffi_requestorid.yml) + [LUA](./yaml/miscs_ffi_requestorid.lua) |
 
+
+## Generating test certificates
+
+The DoT/DoH/DoQ/DoH3 and DNSCrypt examples expect certificates at `/etc/dnsdist/` and `/var/lib/dnsdist/`:
+
+```bash
+# Self-signed TLS certificate for DoT/DoH/DoQ/DoH3
+sudo mkdir -p /etc/dnsdist /var/lib/dnsdist
+sudo openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=localhost" \
+  -keyout /etc/dnsdist/key.pem -out /etc/dnsdist/cert.pem
+
+# DNSCrypt provider keys and resolver certificate (using dnsdist)
+cat <<'EOF' > /tmp/gen-dnscrypt.lua
+generateDNSCryptProviderKeys("/var/lib/dnsdist/providerPublic.key", "/var/lib/dnsdist/providerPrivate.key")
+generateDNSCryptCertificate("/var/lib/dnsdist/providerPrivate.key", "/var/lib/dnsdist/resolver.cert", "/var/lib/dnsdist/resolver.key", 1, os.time(), os.time() + 31536000)
+EOF
+sudo dnsdist --check-config -C /tmp/gen-dnscrypt.lua
+rm -f /tmp/gen-dnscrypt.lua
+```
+
 ## Run config from docker
 
 Choose the YAML configuration file you want to run from the yaml/ folder and copy it to dnsdist.yml in the project root:
@@ -83,6 +103,13 @@ Choose the YAML configuration file you want to run from the yaml/ folder and cop
 cp yaml/<example_file>.yml ./dnsdist.yml
 ``` 
 > Replace <example_file> with the configuration you want to test, e.g., admin_config.yml.
+
+For hybrid configs that also ship a companion `.lua` file:
+
+```bash
+cp yaml/<example_file>.lua ./dnsdist.lua
+```
+> Shared Lua libraries in `lua/lib/` are mounted at `/etc/dnsdist/lib`.
 
 Then start dnsdist
 
