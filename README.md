@@ -1,5 +1,7 @@
 # Configurations for DNSdist
 
+[![Check dnsdist configs](https://github.com/dmachard/dnsdist-config-examples/actions/workflows/check-configs.yml/badge.svg)](https://github.com/dmachard/dnsdist-config-examples/actions/workflows/check-configs.yml)
+
 > [!TIP]
 > Need to migrate your own Lua configuration to YAML? Try **[dnsdist-yamlify](https://github.com/dmachard/dnsdist-yamlify)** and [online converter](https://dmachard.github.io/dnsdist-yamlify/) (100% client-side).
 >
@@ -208,6 +210,12 @@ cp yaml/<example_file>.lua ./dnsdist.lua
 ```
 > Shared Lua libraries in `lua/lib/` are mounted at `/etc/dnsdist/lib`.
 
+Validate syntax before starting:
+
+```bash
+sudo docker compose run --rm dnsdist --check-config -C /etc/dnsdist/dnsdist.yml
+```
+
 Then start dnsdist
 
 ```bash
@@ -238,3 +246,5 @@ Testing Web console access
 ```bash
 curl -u admin:badpassword http://127.0.0.1:8083
 ```
+
+> Example-specific test commands (e.g. `+opcode=notify`, `+subnet=...`, `blockip_nsupdate.sh`) are documented in the header comments of each `.lua` / `.yml` file.

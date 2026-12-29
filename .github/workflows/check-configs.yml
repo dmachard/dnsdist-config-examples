@@ -1,0 +1,56 @@
+name: Check dnsdist configs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check-yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare test assets
+        run: |
+          mkdir -p /tmp/dnsdist-assets
+          openssl req -x509 -newkey rsa:2048 -nodes \
+            -keyout /tmp/dnsdist-assets/key.pem \
+            -out /tmp/dnsdist-assets/cert.pem \
+            -days 1 -subj "/CN=localhost"
+
+      - name: Check YAML configurations with dnsdist
+        run: |
+          failed=0
+          for f in yaml/*.yml; do
+            base=$(basename "$f" .yml)
+            rm -rf /tmp/dnsdist-cfg && mkdir -p /tmp/dnsdist-cfg
+            cp "$f" /tmp/dnsdist-cfg/dnsdist.yml
+            if [ -f "yaml/${base}.lua" ]; then
+              cp "yaml/${base}.lua" /tmp/dnsdist-cfg/dnsdist.lua
+              lua_mount=(-v /tmp/dnsdist-cfg/dnsdist.lua:/etc/dnsdist/dnsdist.lua:ro)
+            else
+              lua_mount=()
+            fi
+
+            echo "=== Checking $f ==="
+            if ! docker run --rm \
+              -v /tmp/dnsdist-cfg/dnsdist.yml:/etc/dnsdist/dnsdist.yml:ro \
+              "${lua_mount[@]}" \
+              -v "${PWD}/lua/lib":/etc/dnsdist/lib:ro \
+              -v "${PWD}/blocklist.cdb":/etc/dnsdist/blocklist.cdb:ro \
+              -v "${PWD}/blocklist.txt":/etc/dnsdist/blocklist.txt:ro \
+              -v /tmp/dnsdist-assets/cert.pem:/etc/dnsdist/cert.pem:ro \
+              -v /tmp/dnsdist-assets/key.pem:/etc/dnsdist/key.pem:ro \
+              powerdns/dnsdist-21:2.1.0 \
+              --check-config -C /etc/dnsdist/dnsdist.yml; then
+              echo "::error file=$f::dnsdist --check-config failed"
+              failed=$((failed + 1))
+            fi
+          done
+          if [ "$failed" -gt 0 ]; then
+            echo "$failed config(s) failed validation"
+            exit 1
+          fi
