@@ -39,6 +39,8 @@ addAction(TagRule('malicious_longqnames'), LuaAction(blacklistIP))
 --  * max bw to 1000bytes/s during 5s
 local dbr = dynBlockRulesGroup()
 
+dbr:setResponseByteRate(1000, 5, "Exceeded resp BW rate", 60)
+
 -- check dynamic rule every second
 function maintenance()
   dbr:apply()
