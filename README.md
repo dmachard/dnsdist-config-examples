@@ -6,46 +6,25 @@
 
 Configuration examples for DNSdist PowerDNS
 
-**Default configuration provided**:
-
 | Example | LUA | YAML |
-| --- | --- | --- |
+| --- | :---: | :---: |
+| **Default configuration provided** | | |
 | Default configuration provided by PowerDNS | [LUA](./lua/default_config.lua) | [YAML](./yaml/default_config.yml) |
-
-**Administration**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **Administration** | | |
 | Enable web admin and console interfaces for easier management | [LUA](./lua/admin_config.lua) | [YAML](./yaml/admin_config.yml) |
-
-**DoX services**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **DoX services** | | |
 | Enable secure DNS protocols such as DoT (DNS over TLS), DoH (DNS over HTTPS), and DoQ (DNS over QUIC) | [LUA](./lua/services_dox.lua) | [YAML](./yaml/services_dox.yml) |
 | Enable DNSCrypt with automatic certificate rotation | [LUA](./lua/services_dnscrypt.lua) | [YAML](./yaml/services_dnscrypt.yml) + [LUA](./yaml/services_dnscrypt.lua) |
-
-**Backend management**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **Backend management** | | |
 | Dynamic pool creation with hostname instead of IP | [LUA](./lua/backend_hostname.lua) | [YAML](./yaml/backend_hostname.yml) + [LUA](./yaml/backend_hostname.lua) |
-
-**DNS Traffic Routing**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **DNS Traffic Routing** | | |
 | Match domain queries using regular expressions | [LUA](./lua/routing_regex.lua) | [YAML](./yaml/routing_regex.yml) |
 | Tag DNS traffic and apply specific rules | [LUA](./lua/routing_tag_traffic.lua) | [YAML](./yaml/routing_tag_traffic.yml) |
 | Route traffic based on ECS (EDNS Client Subnet) | [LUA](./lua/routing_decode_ecs.lua) ([lib](./lua/lib/decode_ecs.lua)) | [YAML](./yaml/routing_decode_ecs.yml) |
 | Split resolution | [LUA](./lua/routing_split_resolution.lua) | [YAML](./yaml/routing_split_resolution.yml) |
 | Read client source IP via Proxy Protocol and apply custom routing | [LUA](./lua/routing_read_proxyprotocol.lua) | [YAML](./yaml/routing_read_ip_proxyprotocol.yml) |
 | Add client source IP using Proxy Protocol | [LUA](./lua/routing_add_proxyprotocol.lua) | [YAML](./yaml/routing_add_ip_proxyprotocol.yml) |
-
-**Security**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **Security** | | |
 | Ads/Malwares blocking with external CDB database | [LUA](./lua/security_blacklist_cdb.lua) | [YAML](./yaml/security_blacklist_cdb.yml) |
 | Blackhole/spoofing domains with external files | [LUA](./lua/security_blackhole_domains.lua) | [YAML](./yaml/security_blackhole_domains.yml) |
 | DNS tunneling blocking | [LUA](./lua/security_blocking_dnstunneling.lua) | [YAML](./yaml/security_blocking_dnstunneling.yml) + [LUA](./yaml/security_blocking_dnstunneling.lua) |
@@ -54,19 +33,11 @@ Configuration examples for DNSdist PowerDNS
 | List of temporarily blocked domains, managed with DNS notify | [LUA](./lua/security_blocklist_domains.lua) | [YAML](./yaml/security_blocklist_domains.yml) |
 | Spoofing DNS responses like TXT, A, AAAA, MX and more... | [LUA](./lua/security_spoofing_qtype.lua) | [YAML](./yaml/security_spoofing_qtype.yml) |
 | Spoofing TXT records dynamically per domain with `LuaAction` and `DNSAction.SpoofRaw` | [LUA](./lua/security_spoofing_txt_lua.lua) | [YAML](./yaml/security_spoofing_txt_lua.yml) |
-
-**Logging DNS traffic with [DNS-collector](https://github.com/dmachard/DNS-collector)**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **Logging DNS traffic with [DNS-collector](https://github.com/dmachard/DNS-collector)** | | |
 | Remote DNS logging with DNSTAP protocol | [LUA](./lua/logging_dnstap.lua) | [YAML](./yaml/logging_dnstap.yml) |
 | Add extra informations in DNStap field | [LUA](./lua/logging_dnstap_extra.lua) | [YAML](./yaml/logging_dnstap_extra.yml) |
 | Remote DNS logging with Protobuf protocol | [LUA](./lua/logging_protobuf.lua) | [YAML](./yaml/logging_protobuf.yml) |
-
-**Miscs**:
-
-| Example | LUA | YAML |
-| --- | --- | --- |
+| **Miscs** | | |
 | Set RD (Recursive Desired) flag | [LUA](./lua/miscs_set_rd_flags.lua) | [YAML](./yaml/miscs_set_rd_flags.yml) + [LUA](./yaml/miscs_set_rd_flags.lua) |
 | Full configuration with load balancing on public DNS resolvers | [LUA](./lua/miscs_basic_config.lua) | [YAML](./yaml/miscs_basic_config.yml) |
 | Flush cache for domain with DNS NOTIFY | [LUA](./lua/miscs_cache_flush_notify.lua) | [YAML](./yaml/miscs_cache_flush_notify.yml) |
